@@ -67,6 +67,7 @@ input[type=text],input[type=tel],input[type=password],select{height:52px;border:
 .rowb{display:flex;gap:8px;flex-wrap:wrap}
 .rowb>*{flex:1 1 0}
 .note{background:#FFE08A;border:2px solid #1B1B1B;border-radius:12px;padding:10px 12px;font-size:17px;color:#1B1B1B!important}
+.dot{width:14px;height:14px;border-radius:50%;background:#B91C1C;display:inline-block;flex-shrink:0}
 .hide{display:none!important}
 </style>
 </head>
@@ -246,10 +247,16 @@ V['s-home'] = function () {
   var s = S.settings, nm = s.person ? esc(s.person) + '&rsquo;s phone' : 'This phone';
   var voices = S.people.reduce(function (n, p) { return n + (p.voices || []).length; }, 0);
   function it(act, label, detail) { return '<button class="item" data-act="' + act + '"><span class="g">' + label + '<small>' + detail + '</small></span>' + I.chev + '</button>'; }
-  var today = new Date().setHours(0, 0, 0, 0), calls = 0, held = 0;
-  S.log.forEach(function (e) { if (e.t >= today) { if (e.type === 'call') calls++; if (e.type === 'held') held++; } });
+  var since = s.clearedAt || 0, per = {}, who = s.person ? esc(s.person) : 'They';
+  S.log.forEach(function (e) { if (e.t > since && (e.type === 'call' || e.type === 'held')) { var o = per[e.who] || (per[e.who] = { n: 0, held: 0 }); o.n++; if (e.type === 'held') o.held++; } });
+  var lines = Object.keys(per).map(function (id) {
+    var p = person(id), o = per[id]; if (!p) return '';
+    return '<p style="color:#1B1B1B;font-size:19px">' + who + ' tried to call ' + esc(p.name) + ' ' + o.n + (o.n === 1 ? ' time' : ' times') + (o.held ? '. ' + o.held + (o.held === 1 ? ' was' : ' were') + ' held back.' : '.') + '</p>';
+  }).join('');
+  var news = lines ? '<p style="color:#1B1B1B;font-weight:700;display:flex;align-items:center;gap:8px"><span class="dot"></span>New</p>' + lines + '<div class="rowb"><button class="sbtn go" data-act="clearnews">Clear</button><button class="sbtn" data-act="s-activity">See activity</button></div>'
+    : '<p style="color:#1B1B1B;font-size:19px">Nothing new.</p><button class="sbtn" data-act="s-activity">See activity</button>';
   return '<p class="tag">Family set-up</p><h1>' + nm + '</h1>' + (storageOK ? '' : '<p class="note">This browser is not saving changes. Turn off Private Browsing and open the app again.</p>') +
-    '<div class="card"><p style="color:#1B1B1B;font-size:19px">Today: ' + calls + (calls === 1 ? ' call' : ' calls') + ' made, ' + held + ' held back.</p><button class="sbtn" data-act="s-activity">See activity</button></div>' +
+    '<div class="card">' + news + '</div>' +
     it('s-people', 'People', S.people.length + ' added, ' + voices + (voices === 1 ? ' voice message' : ' voice messages')) +
     it('s-photos', 'Photos', S.photos.length + ' chosen') +
     it('s-music', 'Music', S.tracks.length + (S.tracks.length === 1 ? ' song' : ' songs')) +
@@ -385,6 +392,7 @@ var A = {
   's-music': function () { go('s-music'); },
   's-settings': function () { go('s-settings'); },
   's-activity': function () { go('s-activity'); },
+  clearnews: function () { S.settings.clearedAt = Date.now(); save(); rerender(); },
   done: function () { S.settings.setupDone = true; save(); go('home'); },
   newperson: function () {
     var homeCount = S.people.filter(function (p) { return p.home; }).length;
