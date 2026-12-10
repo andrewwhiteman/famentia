@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Easy Phone</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Easy Phone">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#FFFDF7">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#FFFDF7;color:#1B1B1B;font-family:'Atkinson Hyperlegible',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button,a.btn,input,select{font-family:inherit}
+button,a.btn{cursor:pointer;margin:0;text-decoration:none;-webkit-user-select:none;user-select:none}
+h1,p{margin:0}
+#app{max-width:480px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) 20px calc(env(safe-area-inset-bottom) + 18px);display:flex;flex-direction:column;gap:14px}
+#app.person{height:100dvh;overflow:hidden;-webkit-user-select:none;user-select:none}
+#app.setup{min-height:100dvh;background:#F4F1EA;gap:12px}
+.grow{flex:1 1 0;min-height:0}
+.center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
+.day{font-size:34px;line-height:1.15;font-weight:700}
+.date{font-size:21px;color:#3F3F3F}
+.lead{font-size:24px;font-weight:700}
+.big{font-size:40px;line-height:1.15;font-weight:700}
+.sub{font-size:24px;line-height:1.3;color:#3F3F3F}
+.btn{display:flex;align-items:center;justify-content:center;gap:14px;border:3px solid #1B1B1B;border-radius:22px;background:#fff;color:#1B1B1B;font-size:26px;font-weight:700;min-height:80px;padding:8px 14px;flex-shrink:0;text-align:center}
+.btn.go{background:#166534;border-color:#0B3D1E;color:#fff;min-height:96px;font-size:30px}
+.btn.stop{background:#9B1C1C;border-color:#5F0F0F;color:#fff;min-height:96px;font-size:30px}
+.btn.back{background:#1B1B1B;color:#fff;font-size:28px}
+.btn.help{background:#FFE08A;min-height:66px;font-size:24px;border-radius:18px}
+.faces{display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:12px}
+.face{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border:3px solid #1B1B1B;border-radius:20px;background:#fff;color:#1B1B1B;min-height:0;font-size:26px;font-weight:700;line-height:1.15;justify-content:center}
+.face .pic{flex:1 1 0;min-height:0;width:100%;border-radius:12px;background:#E6E2D6 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:56px}
+.row3{display:grid;gap:10px}
+.tile{min-height:100px;flex-direction:column;gap:6px;font-size:19px;border-radius:18px;padding:6px}
+.photo{width:240px;height:240px;max-width:70vw;max-height:32dvh;border-radius:24px;border:3px solid #1B1B1B;background:#E6E2D6 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:700;flex-shrink:0}
+.list{display:flex;flex-direction:column;gap:12px;overflow-y:auto}
+.prow{justify-content:flex-start;text-align:left;min-height:92px;gap:16px}
+.prow .av{width:64px;height:64px;border-radius:50%;border:3px solid #1B1B1B;background:#E6E2D6 center/cover no-repeat;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:28px}
+.prow small{display:block;font-size:19px;font-weight:400;color:#3F3F3F}
+.show{width:100%;border-radius:20px;border:3px solid #1B1B1B;background:#E6E2D6 center/contain no-repeat}
+/* set-up */
+.setup h1{font-size:30px;line-height:1.15}
+.setup p{font-size:17px;line-height:1.4;color:#4A4A4A}
+.setup .tag{font-size:16px;font-weight:700;color:#166534}
+.card{background:#fff;border:2px solid #1B1B1B;border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.item{display:flex;align-items:center;gap:12px;background:#fff;border:2px solid #1B1B1B;border-radius:16px;padding:12px 14px;color:#1B1B1B;text-align:left;font-size:20px;font-weight:700;width:100%;min-height:68px}
+.item span.g{flex:1}
+.item small{display:block;font-size:16px;font-weight:400;color:#4A4A4A}
+.sbtn{min-height:50px;border-radius:12px;border:2px solid #1B1B1B;background:#fff;color:#1B1B1B;font-size:18px;font-weight:700;padding:0 14px;display:flex;align-items:center;justify-content:center;gap:8px}
+.sbtn.go{background:#166534;border-color:#0B3D1E;color:#fff}
+.sbtn.red{background:#9B1C1C;border-color:#5F0F0F;color:#fff}
+.sbtn.link{border:none;background:none;color:#166534;align-self:flex-start;padding:0;min-height:44px}
+label{font-size:17px;font-weight:700;display:flex;flex-direction:column;gap:6px}
+label.chk{flex-direction:row;align-items:center;gap:12px;font-weight:400;font-size:18px;line-height:1.3}
+label.chk input{width:28px;height:28px;flex-shrink:0;accent-color:#166534}
+input[type=text],input[type=tel],input[type=password],select{height:52px;border:2px solid #1B1B1B;border-radius:12px;padding:0 12px;font-size:18px;color:#1B1B1B;background:#fff;width:100%}
+.thumbs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.thumb{aspect-ratio:1/1;border-radius:12px;border:2px solid #1B1B1B;background:#E6E2D6 center/cover no-repeat}
+.rowb{display:flex;gap:8px;flex-wrap:wrap}
+.rowb>*{flex:1 1 0}
+.note{background:#FFE08A;border:2px solid #1B1B1B;border-radius:12px;padding:10px 12px;font-size:17px;color:#1B1B1B!important}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div id="app" class="person"></div>
+<audio id="player" class="hide"></audio>
+<script>
+'use strict';
+var app = document.getElementById('app');
+var player = document.getElementById('player');
+var S = null, view = { n: 'home' }, urls = new Map(), storageOK = true;
+
+/* ---------- storage ---------- */
+var dbp = new Promise(function (res, rej) {
+  try {
+    var r = indexedDB.open('easyphone', 1);
+    r.onupgradeneeded = function () { r.result.createObjectStore('kv'); r.result.createObjectStore('blobs'); };
+    r.onsuccess = function () { res(r.result); };
+    r.onerror = function () { rej(r.error); };
+  } catch (e) { rej(e); }
+});
+function idb(store, mode, fn) {
+  return dbp.then(function (db) {
+    return new Promise(function (res, rej) {
+      var tx = db.transaction(store, mode), rq = fn(tx.objectStore(store));
+      tx.oncomplete = function () { res(rq && rq.result); };
+      tx.onerror = function () { rej(tx.error); };
+      tx.onabort = function () { rej(tx.error); };
+    });
+  });
+}
+function blobGet(k) { return idb('blobs', 'readonly', function (s) { return s.get(k); }); }
+function blobPut(k, v) { return idb('blobs', 'readwrite', function (s) { return s.put(v, k); }); }
+function blobDel(k) { urls.delete(k); return idb('blobs', 'readwrite', function (s) { return s.delete(k); }).catch(function () {}); }
+function save() { return idb('kv', 'readwrite', function (s) { return s.put(S, 'state'); }).catch(function () { storageOK = false; }); }
+function fresh() {
+  return { v: 1, settings: { pin: '', person: '', messages: true, quiet: false, quietFrom: 21, quietTo: 7, helpId: '', setupDone: false }, people: [], photos: [], tracks: [], log: [] };
+}
+function urlFor(k) {
+  if (urls.has(k)) return Promise.resolve(urls.get(k));
+  return blobGet(k).then(function (b) { if (!b) return ''; var u = URL.createObjectURL(b); urls.set(k, u); return u; }).catch(function () { return ''; });
+}
+function loadPics() {
+  var keys = S.people.filter(function (p) { return p.photo; }).map(function (p) { return 'face:' + p.id; })
+    .concat(S.photos.map(function (p) { return 'photo:' + p.id; }));
+  return Promise.all(keys.map(urlFor));
+}
+
+/* ---------- helpers ---------- */
+function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function person(id) { return S.people.find(function (p) { return p.id === id; }); }
+function telOf(p) { return (p.phone || '').replace(/[^\d+]/g, ''); }
+function bg(k) { var u = urls.get(k); return u ? ' style="background-image:url(' + u + ')"' : ''; }
+function pic(p) { return p.photo && urls.get('face:' + p.id) ? bg('face:' + p.id) + '>' : '>' + esc((p.name || '?').charAt(0).toUpperCase()); }
+function log(type, who, extra) { S.log.push({ t: Date.now(), type: type, who: who || '', x: extra || '' }); if (S.log.length > 500) S.log.splice(0, S.log.length - 500); save(); }
+function recent(type, id, ms) { var from = Date.now() - ms; return S.log.filter(function (e) { return e.type === type && e.who === id && e.t >= from; }); }
+function dayText(d) {
+  var h = d.getHours(), part = h < 5 ? 'night' : h < 12 ? 'morning' : h < 17 ? 'afternoon' : h < 21 ? 'evening' : 'night';
+  return d.toLocaleDateString('en-AU', { weekday: 'long' }) + ' ' + part;
+}
+function dateText(d) { return d.toLocaleDateString('en-AU', { day: 'numeric', month: 'long' }); }
+function isQuiet() {
+  var s = S.settings; if (!s.quiet) return false;
+  var h = new Date().getHours(), a = +s.quietFrom, b = +s.quietTo;
+  return a === b ? false : a < b ? (h >= a && h < b) : (h >= a || h < b);
+}
+function overLimit(p) { return p.limit > 0 && recent('call', p.id, 3600000).length >= p.limit; }
+function secText(n) { return n + (n === 1 ? ' second' : ' seconds'); }
+function stopAudio() { try { player.pause(); player.removeAttribute('src'); } catch (e) {} }
+function go(n, extra) { stopAudio(); stopRec(true); view = Object.assign({ n: n }, extra || {}); render(); }
+var I = {
+  phone: '<svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+  msg: '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  img: '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.6"/><path d="M21 15l-5-5L5 21"/></svg>',
+  music: '<svg aria-hidden="true" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+  people: '<svg aria-hidden="true" width="60" height="60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2a5 5 0 0 1 4.5 5"/></svg>',
+  help: '<svg aria-hidden="true" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>',
+  back: '<svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>',
+  ear: '<svg aria-hidden="true" width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H2v6h4l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>',
+  chev: '<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg>'
+};
+var BACK = '<button class="btn back" data-act="home">' + I.back + 'Back</button>';
+var REPLIES = ['Please call me when you can', 'Thinking of you', 'Love you', 'Yes', 'No'];
+
+/* ---------- person screens ---------- */
+var V = {};
+V.home = function () {
+  var now = new Date(), home = S.people.filter(function (p) { return p.home; }).slice(0, 3);
+  var others = S.people.filter(function (p) { return home.indexOf(p) < 0; });
+  var tiles = home.map(function (p) {
+    return '<button class="face" data-act="pick" data-id="' + p.id + '"><span class="pic"' + pic(p) + '</span>' + esc(p.name) + '</button>';
+  }).join('');
+  if (others.length) tiles += '<button class="face" data-act="more">' + I.people + 'More people</button>';
+  var opts = [];
+  if (S.settings.messages && S.people.length) opts.push('<button class="btn tile" data-act="msgs">' + I.msg + 'Messages</button>');
+  if (S.photos.length) opts.push('<button class="btn tile" data-act="photos">' + I.img + 'Photos</button>');
+  if (S.tracks.length) opts.push('<button class="btn tile" data-act="music">' + I.music + 'Music</button>');
+  var helper = person(S.settings.helpId);
+  return '<div data-hold="1"><h1 class="day">' + esc(dayText(now)) + '</h1><p class="date">' + esc(dateText(now)) + '</p></div>' +
+    (S.people.length ? '<p class="lead">Tap a face to call</p><div class="faces grow">' + tiles + '</div>'
+      : '<div class="grow center"><p class="sub">This phone is not set up yet. Press and hold the day at the top for 3 seconds.</p></div>') +
+    (opts.length ? '<div class="row3" style="grid-template-columns:repeat(' + opts.length + ',1fr)">' + opts.join('') + '</div>' : '') +
+    (helper && telOf(helper) ? '<a class="btn help" href="tel:' + telOf(helper) + '" data-act="helped">' + I.help + 'I need help</a>' : '');
+};
+V.confirm = function (v) {
+  var p = person(v.id); if (!p) return V.home();
+  return '<div class="grow center"><div class="photo"' + pic(p) + '</div><h1 class="big">Call ' + esc(p.name) + '?</h1><p class="sub">This will ring ' + esc(p.name) + ' now.</p></div>' +
+    '<a class="btn go" href="tel:' + telOf(p) + '" data-act="called" data-id="' + p.id + '">' + I.phone + 'Yes, call ' + esc(p.name) + '</a>' +
+    '<button class="btn" data-act="home">No, go back</button>';
+};
+V.calling = function (v) {
+  var p = person(v.id); if (!p) return V.home();
+  return '<div class="grow center"><div class="photo"' + pic(p) + '</div><h1 class="big">Calling ' + esc(p.name) + '</h1><p class="sub">Hold the phone to your ear.</p></div>' +
+    '<button class="btn back" data-act="home">I have finished</button>';
+};
+V.later = function (v) {
+  var p = person(v.id); if (!p) return V.home();
+  var voices = p.voices || [], idx = voices.length ? Math.min(v.tries || 0, voices.length - 1) : -1;
+  var night = v.why === 'quiet';
+  return '<div class="grow center"><div class="photo"' + pic(p) + '</div>' +
+    '<h1 class="big">' + (night ? 'It is night time' : 'You have called ' + esc(p.name)) + '</h1>' +
+    '<p class="sub">' + (night ? esc(p.name) + ' is asleep now. You can call in the morning.' : esc(p.name) + ' will call you back soon. You do not need to call again.') + '</p></div>' +
+    (idx >= 0 ? '<button class="btn go" data-act="hear" data-key="voice:' + voices[idx].id + '">' + I.ear + 'Hear ' + esc(p.name) + '</button>' : '') + BACK;
+};
+V.more = function () {
+  var home = S.people.filter(function (p) { return p.home; }).slice(0, 3);
+  var rows = S.people.filter(function (p) { return home.indexOf(p) < 0; }).map(function (p) { return prow(p, 'pick'); }).join('');
+  return '<h1 class="day">More people</h1><p class="lead">Who would you like to call?</p><div class="list grow">' + rows + '</div>' + BACK;
+};
+function prow(p, act) {
+  return '<button class="btn prow" data-act="' + act + '" data-id="' + p.id + '"><span class="av"' + pic(p) + '</span><span>' + esc(p.name) + (p.rel ? '<small>' + esc(p.rel) + '</small>' : '') + '</span></button>';
+}
+V.msgs = function () {
+  var rows = S.people.filter(function (p) { return telOf(p); }).map(function (p) { return prow(p, 'msgto'); }).join('');
+  return '<h1 class="day">Messages</h1><p class="lead">Who is the message for?</p><div class="list grow">' + rows + '</div>' + BACK;
+};
+V.msgto = function (v) {
+  var p = person(v.id); if (!p) return V.home();
+  var rows = REPLIES.map(function (t) {
+    return '<a class="btn" style="min-height:70px" href="sms:' + telOf(p) + '?&body=' + encodeURIComponent(t) + '" data-act="texted" data-id="' + p.id + '">' + esc(t) + '</a>';
+  }).join('');
+  return '<h1 class="day">To ' + esc(p.name) + '</h1><p class="lead">Tap what you want to say</p><div class="list grow">' + rows + '</div>' + BACK;
+};
+V.texted = function (v) {
+  var p = person(v.id) || { name: '' };
+  return '<div class="grow center"><h1 class="big">Your message is ready</h1><p class="sub">Press the arrow next to your message to send it to ' + esc(p.name) + '.</p></div>' + BACK;
+};
+V.photos = function (v) {
+  var i = (v.i || 0) % S.photos.length, ph = S.photos[i];
+  return '<h1 class="day">Your photos</h1><div class="show grow"' + bg('photo:' + ph.id) + '></div><p class="sub" style="color:#1B1B1B;text-align:center">' + esc(ph.caption) + '</p>' +
+    (S.photos.length > 1 ? '<button class="btn go" style="min-height:80px" data-act="nextphoto">Next photo</button>' : '') + BACK;
+};
+V.music = function (v) {
+  var rows = S.tracks.map(function (t) {
+    var on = v.playing === t.id;
+    return '<button class="btn' + (on ? ' go' : '') + '" style="min-height:92px;justify-content:space-between;text-align:left;font-size:26px" data-act="play" data-id="' + t.id + '"><span>' + esc(t.title) + '</span><span style="font-size:20px;font-weight:400">' + (on ? 'Tap to stop' : 'Tap to play') + '</span></button>';
+  }).join('');
+  return '<h1 class="day">Your music</h1><p class="lead">' + (v.playing ? 'Now playing' : 'Tap one to play it') + '</p><div class="list grow">' + rows + '</div>' + BACK;
+};
+V.help = function () {
+  var p = person(S.settings.helpId) || { name: 'your family' };
+  return '<div class="grow center"><h1 class="big">Calling ' + esc(p.name) + ' for help</h1><p class="sub">Stay where you are. Hold the phone to your ear.</p></div><button class="btn back" data-act="home">I am okay now</button>';
+};
+
+/* ---------- family set-up screens ---------- */
+function hdr(title, intro, backTo) {
+  return '<button class="sbtn link" data-act="' + (backTo || 's-home') + '">&lsaquo; ' + (backTo === 'home' ? 'Close set-up' : 'Set-up') + '</button><h1>' + title + '</h1>' + (intro ? '<p>' + intro + '</p>' : '') +
+    (storageOK ? '' : '<p class="note">This browser is not saving changes. Turn off Private Browsing and open the app again.</p>');
+}
+V['s-gate'] = function (v) {
+  return hdr('Family set-up', 'Enter the family PIN.', 'home') + '<label>PIN<input id="pin" type="password" inputmode="numeric" autocomplete="off"></label>' +
+    (v.bad ? '<p class="note">That PIN is not right.</p>' : '') + '<button class="sbtn go" data-act="unlock">Open set-up</button>';
+};
+V['s-home'] = function () {
+  var s = S.settings, nm = s.person ? esc(s.person) + '&rsquo;s phone' : 'This phone';
+  var voices = S.people.reduce(function (n, p) { return n + (p.voices || []).length; }, 0);
+  function it(act, label, detail) { return '<button class="item" data-act="' + act + '"><span class="g">' + label + '<small>' + detail + '</small></span>' + I.chev + '</button>'; }
+  var today = new Date().setHours(0, 0, 0, 0), calls = 0, held = 0;
+  S.log.forEach(function (e) { if (e.t >= today) { if (e.type === 'call') calls++; if (e.type === 'held') held++; } });
+  return '<p class="tag">Family set-up</p><h1>' + nm + '</h1>' + (storageOK ? '' : '<p class="note">This browser is not saving changes. Turn off Private Browsing and open the app again.</p>') +
+    '<div class="card"><p style="color:#1B1B1B;font-size:19px">Today: ' + calls + (calls === 1 ? ' call' : ' calls') + ' made, ' + held + ' held back.</p><button class="sbtn" data-act="s-activity">See activity</button></div>' +
+    it('s-people', 'People', S.people.length + ' added, ' + voices + (voices === 1 ? ' voice message' : ' voice messages')) +
+    it('s-photos', 'Photos', S.photos.length + ' chosen') +
+    it('s-music', 'Music', S.tracks.length + (S.tracks.length === 1 ? ' song' : ' songs')) +
+    it('s-settings', 'Settings', 'Name, quiet time, messages, PIN') +
+    '<button class="sbtn go" data-act="done">Finish and show the phone</button>' +
+    '<p>To come back here, press and hold the day at the top of the home screen for 3 seconds.</p>' +
+    '<p>Everything is kept on this phone only. Nothing is sent anywhere.</p>';
+};
+V['s-people'] = function () {
+  var rows = S.people.map(function (p) {
+    return '<button class="item" data-act="editperson" data-id="' + p.id + '"><span class="prow" style="display:contents"><span class="av" style="width:48px;height:48px;border:2px solid #1B1B1B;border-radius:50%;background:#E6E2D6 center/cover no-repeat;display:flex;align-items:center;justify-content:center;flex-shrink:0"' + pic(p) + '</span></span><span class="g">' + esc(p.name) +
+      '<small>' + (p.home ? 'Home screen' : 'More people') + ', ' + (p.limit > 0 ? p.limit + ' an hour' : 'no limit') + (S.settings.helpId === p.id ? ', help contact' : '') + '</small></span>' + I.chev + '</button>';
+  }).join('');
+  return hdr('People', 'Only people on this list can be called. Up to 3 faces show on the home screen.') + rows + '<button class="sbtn go" data-act="newperson">Add a person</button>';
+};
+V['s-person'] = function (v) {
+  var d = v.d, lim = [1, 2, 3, 4, 5, 6, 0].map(function (n) { return '<option value="' + n + '"' + (+d.limit === n ? ' selected' : '') + '>' + (n ? n + (n === 1 ? ' call an hour' : ' calls an hour') : 'No limit') + '</option>'; }).join('');
+  var voices = (d.voices || []).map(function (m, i) {
+    return '<div class="card" style="padding:10px"><label>' + (i === 0 ? 'First message' : i === 1 ? 'If they try again' : 'If they keep trying') + '<input type="text" data-vl="' + m.id + '" value="' + esc(m.label) + '" placeholder="A note for you, for example: got your calls"></label>' +
+      '<p>Recorded, ' + secText(m.secs) + '</p><div class="rowb"><button class="sbtn" data-act="hear" data-key="voice:' + m.id + '">Play</button><button class="sbtn" data-act="delvoice" data-id="' + m.id + '">Delete</button></div></div>';
+  }).join('');
+  var canRec = (d.voices || []).length < 3;
+  return hdr(v.isNew ? 'Add a person' : esc(d.name || 'Person'), '', 's-people') +
+    '<label>Name on the button<input id="f-name" type="text" value="' + esc(d.name) + '" placeholder="For example: Sarah"></label>' +
+    '<label>Who they are (optional)<input id="f-rel" type="text" value="' + esc(d.rel) + '" placeholder="For example: Your daughter"></label>' +
+    '<label>Phone number<input id="f-phone" type="tel" value="' + esc(d.phone) + '" placeholder="04"></label>' +
+    '<div class="card"><p style="color:#1B1B1B;font-weight:700">Photo of their face</p><div style="display:flex;gap:12px;align-items:center"><div class="thumb" style="width:84px;flex-shrink:0"' + (d.photo ? bg('face:' + d.id) : '') + '></div>' +
+    '<label class="sbtn" style="flex:1;flex-direction:row;cursor:pointer">' + (d.photo ? 'Change photo' : 'Choose photo') + '<input class="hide" type="file" accept="image/*" data-file="face"></label></div></div>' +
+    '<label class="chk"><input id="f-home" type="checkbox"' + (d.home ? ' checked' : '') + '>Show their face on the home screen</label>' +
+    '<label class="chk"><input id="f-help" type="checkbox"' + (d.help ? ' checked' : '') + '>Call this person when the help button is pressed</label>' +
+    '<label>Call limit<select id="f-limit">' + lim + '</select></label>' +
+    '<div class="card"><p style="color:#1B1B1B;font-weight:700">Voice messages, up to 3</p><p>These play when a call is held back. The first plays first. If they keep trying, the next one plays.</p>' + voices +
+    (v.rec ? '<p class="note" id="rect">Recording now. Say your message.</p><button class="sbtn red" data-act="stoprec">Stop and save</button>'
+      : canRec ? '<button class="sbtn go" data-act="rec">Record a message</button>' : '') +
+    (v.recErr ? '<p class="note">' + esc(v.recErr) + '</p>' : '') + '</div>' +
+    (v.err ? '<p class="note">' + esc(v.err) + '</p>' : '') +
+    '<button class="sbtn go" data-act="saveperson">Save</button>' +
+    (v.isNew ? '' : '<button class="sbtn" data-act="delperson">' + (v.sure ? 'Tap again to remove this person' : 'Remove this person') + '</button>');
+};
+V['s-photos'] = function (v) {
+  var rows = S.photos.map(function (p) {
+    return '<div class="card" style="flex-direction:row;align-items:center;padding:10px"><div class="thumb" style="width:72px;flex-shrink:0"' + bg('photo:' + p.id) + '></div><input type="text" data-cap="' + p.id + '" value="' + esc(p.caption) + '" placeholder="Caption, for example: Your wedding day"><button class="sbtn" data-act="delphoto" data-id="' + p.id + '" aria-label="Remove photo">Remove</button></div>';
+  }).join('');
+  return hdr('Photos', 'Only these photos show on the phone, one at a time, with your caption. Write who or what is in each one.') + rows +
+    '<label class="sbtn go" style="flex-direction:row;cursor:pointer">Add photos<input class="hide" type="file" accept="image/*" multiple data-file="photos"></label>' + (v.busy ? '<p class="note">Adding photos...</p>' : '');
+};
+V['s-music'] = function (v) {
+  var rows = S.tracks.map(function (t) {
+    return '<div class="card" style="padding:10px"><input type="text" data-tt="' + t.id + '" value="' + esc(t.title) + '"><div class="rowb"><button class="sbtn" data-act="hear" data-key="track:' + t.id + '">Play</button><button class="sbtn" data-act="stophear">Stop</button><button class="sbtn" data-act="deltrack" data-id="' + t.id + '">Remove</button></div></div>';
+  }).join('');
+  return hdr('Music', 'Add songs saved on this phone (MP3 or M4A files, from the Files app). Give each a name they will know.') + rows +
+    '<label class="sbtn go" style="flex-direction:row;cursor:pointer">Add songs<input class="hide" type="file" accept="audio/*,.mp3,.m4a,.wav,.aac" multiple data-file="tracks"></label>' + (v.busy ? '<p class="note">Adding songs...</p>' : '');
+};
+V['s-settings'] = function (v) {
+  var s = S.settings;
+  function hours(id, val) { var o = ''; for (var h = 0; h < 24; h++) o += '<option value="' + h + '"' + (+val === h ? ' selected' : '') + '>' + (h === 0 ? '12 midnight' : h < 12 ? h + ' am' : h === 12 ? '12 noon' : (h - 12) + ' pm') + '</option>'; return '<select id="' + id + '">' + o + '</select>'; }
+  return hdr('Settings', '') +
+    '<label>Whose phone is this?<input id="g-person" type="text" value="' + esc(s.person) + '" placeholder="For example: Dad"></label>' +
+    '<label class="chk"><input id="g-msg" type="checkbox"' + (s.messages ? ' checked' : '') + '>Show the Messages button</label>' +
+    '<label class="chk"><input id="g-quiet" type="checkbox"' + (s.quiet ? ' checked' : '') + '>Quiet time: hold calls overnight</label>' +
+    '<div class="rowb"><label>From' + hours('g-from', s.quietFrom) + '</label><label>Until' + hours('g-to', s.quietTo) + '</label></div>' +
+    '<label>Family PIN (optional)<input id="g-pin" type="password" inputmode="numeric" autocomplete="off" value="' + esc(s.pin) + '"></label>' +
+    '<p>The help button is never limited and works in quiet time.</p>' +
+    '<button class="sbtn go" data-act="savesettings">Save</button>' +
+    '<button class="sbtn" data-act="wipe">' + (v.sure ? 'Tap again to erase everything' : 'Erase everything on this phone') + '</button>';
+};
+V['s-activity'] = function () {
+  var rows = S.log.slice(-60).reverse().map(function (e) {
+    var p = person(e.who), nm = p ? p.name : 'someone', d = new Date(e.t);
+    var txt = { call: 'Called ' + nm, held: 'Call to ' + nm + ' held back' + (e.x ? ' (' + e.x + ')' : ''), help: 'Pressed the help button', msg: 'Started a message to ' + nm, photos: 'Looked at photos', music: 'Played music' }[e.type] || e.type;
+    return '<div style="display:flex;gap:12px;padding:10px 0;border-bottom:1px solid #C9C4B6"><span style="width:104px;flex-shrink:0;font-size:16px;font-weight:700">' + esc(d.toLocaleDateString('en-AU', { weekday: 'short' }) + ' ' + d.toLocaleTimeString('en-AU', { hour: 'numeric', minute: '2-digit' })) + '</span><span style="font-size:17px">' + esc(txt) + '</span></div>';
+  }).join('');
+  return hdr('Activity', 'The last 60 things done on this phone.') + '<div class="card" style="gap:0;padding:4px 14px">' + (rows || '<p style="padding:10px 0">Nothing yet.</p>') + '</div>';
+};
+
+function render() {
+  var f = V[view.n] || V.home;
+  app.className = view.n.indexOf('s-') === 0 ? 'setup' : 'person';
+  app.innerHTML = f(view);
+  if (app.className === 'setup' && !view.keepScroll) window.scrollTo(0, 0);
+  view.keepScroll = false;
+}
+
+/* ---------- actions ---------- */
+function readPerson() {
+  if (view.n !== 's-person') return;
+  var d = view.d, g = function (id) { return document.getElementById(id); };
+  if (!g('f-name')) return;
+  d.name = g('f-name').value.trim(); d.rel = g('f-rel').value.trim(); d.phone = g('f-phone').value.trim();
+  d.home = g('f-home').checked; d.help = g('f-help').checked; d.limit = +g('f-limit').value;
+  app.querySelectorAll('[data-vl]').forEach(function (el) { var m = d.voices.find(function (x) { return x.id === el.dataset.vl; }); if (m) m.label = el.value.trim(); });
+}
+function rerender() { view.keepScroll = true; var y = window.scrollY; render(); window.scrollTo(0, y); }
+var A = {
+  home: function () { go('home'); },
+  more: function () { go('more'); },
+  pick: function (el) {
+    var p = person(el.dataset.id); if (!p) return;
+    var why = isQuiet() ? 'quiet' : overLimit(p) ? 'limit' : '';
+    if (why) { var tries = recent('held', p.id, 3600000).length; log('held', p.id, why === 'quiet' ? 'quiet time' : 'limit'); go('later', { id: p.id, why: why, tries: tries }); }
+    else go('confirm', { id: p.id });
+  },
+  called: function (el) { log('call', el.dataset.id); go('calling', { id: el.dataset.id }); },
+  helped: function () { log('help', S.settings.helpId); go('help'); },
+  msgs: function () { go('msgs'); },
+  msgto: function (el) { go('msgto', { id: el.dataset.id }); },
+  texted: function (el) { log('msg', el.dataset.id); go('texted', { id: el.dataset.id }); },
+  photos: function () { log('photos'); go('photos', { i: 0 }); },
+  nextphoto: function () { view.i = ((view.i || 0) + 1) % S.photos.length; render(); },
+  music: function () { go('music'); },
+  play: function (el) {
+    var id = el.dataset.id;
+    if (view.playing === id) { stopAudio(); view.playing = ''; render(); return; }
+    view.playing = id; render(); log('music', '', '');
+    urlFor('track:' + id).then(function (u) { if (!u || view.playing !== id) return; player.src = u; player.loop = false; player.onended = function () { if (view.n === 'music') { view.playing = ''; render(); } }; return player.play(); }).catch(function () {});
+  },
+  hear: function (el) {
+    var k = el.dataset.key; readPerson(); stopAudio();
+    urlFor(k).then(function (u) { if (!u) return; player.src = u; player.onended = null; return player.play(); }).catch(function () {});
+  },
+  stophear: function () { stopAudio(); },
+  /* set-up */
+  unlock: function () { var v = document.getElementById('pin').value; if (v === S.settings.pin) go('s-home'); else go('s-gate', { bad: true }); },
+  's-home': function () { saveInline(); go('s-home'); },
+  's-people': function () { cancelDraft(); go('s-people'); },
+  's-photos': function () { go('s-photos'); },
+  's-music': function () { go('s-music'); },
+  's-settings': function () { go('s-settings'); },
+  's-activity': function () { go('s-activity'); },
+  done: function () { S.settings.setupDone = true; save(); go('home'); },
+  newperson: function () {
+    var homeCount = S.people.filter(function (p) { return p.home; }).length;
+    go('s-person', { isNew: true, d: { id: uid(), name: '', rel: '', phone: '', home: homeCount < 3, help: !S.settings.helpId, limit: 3, photo: false, voices: [] } });
+  },
+  editperson: function (el) {
+    var p = person(el.dataset.id); if (!p) return;
+    var d = JSON.parse(JSON.stringify(p)); d.voices = d.voices || []; d.help = S.settings.helpId === p.id;
+    go('s-person', { d: d, orig: JSON.parse(JSON.stringify(p)) });
+  },
+  saveperson: function () {
+    readPerson(); var d = view.d;
+    if (!d.name) { view.err = 'Please add a name.'; return rerender(); }
+    if (telOf(d).length < 3) { view.err = 'Please add a phone number.'; return rerender(); }
+    if (d.home && S.people.filter(function (p) { return p.home && p.id !== d.id; }).length >= 3) { view.err = 'Three faces are already on the home screen. Untick one of them first, or untick the box here.'; return rerender(); }
+    var help = d.help; delete d.help;
+    var i = S.people.findIndex(function (p) { return p.id === d.id; });
+    if (i >= 0) S.people[i] = d; else S.people.push(d);
+    if (help) S.settings.helpId = d.id; else if (S.settings.helpId === d.id) S.settings.helpId = '';
+    (view.dropVoices || []).forEach(function (id) { blobDel('voice:' + id); });
+    view.saved = true; save(); go('s-people');
+  },
+  delperson: function () {
+    if (!view.sure) { readPerson(); view.sure = true; return rerender(); }
+    var d = view.d; blobDel('face:' + d.id); (d.voices || []).forEach(function (m) { blobDel('voice:' + m.id); });
+    S.people = S.people.filter(function (p) { return p.id !== d.id; }); if (S.settings.helpId === d.id) S.settings.helpId = '';
+    view.saved = true; save(); go('s-people');
+  },
+  rec: function () { readPerson(); startRec(); },
+  stoprec: function () { stopRec(false); },
+  delvoice: function (el) { readPerson(); var d = view.d; d.voices = d.voices.filter(function (m) { return m.id !== el.dataset.id; }); view.dropVoices = (view.dropVoices || []).concat(el.dataset.id); rerender(); },
+  delphoto: function (el) { saveInline(); S.photos = S.photos.filter(function (p) { return p.id !== el.dataset.id; }); blobDel('photo:' + el.dataset.id); save(); rerender(); },
+  deltrack: function (el) { saveInline(); stopAudio(); S.tracks = S.tracks.filter(function (t) { return t.id !== el.dataset.id; }); blobDel('track:' + el.dataset.id); save(); rerender(); },
+  savesettings: function () {
+    var s = S.settings, g = function (id) { return document.getElementById(id); };
+    s.person = g('g-person').value.trim(); s.messages = g('g-msg').checked; s.quiet = g('g-quiet').checked;
+    s.quietFrom = +g('g-from').value; s.quietTo = +g('g-to').value; s.pin = g('g-pin').value.trim();
+    save(); go('s-home');
+  },
+  wipe: function () {
+    if (!view.sure) { view.sure = true; return rerender(); }
+    idb('blobs', 'readwrite', function (s) { return s.clear(); }).catch(function () {}).then(function () { urls.clear(); S = fresh(); return save(); }).then(function () { go('s-home'); });
+  }
+};
+function saveInline() {
+  var ch = false;
+  app.querySelectorAll('[data-cap]').forEach(function (el) { var p = S.photos.find(function (x) { return x.id === el.dataset.cap; }); if (p && p.caption !== el.value.trim()) { p.caption = el.value.trim(); ch = true; } });
+  app.querySelectorAll('[data-tt]').forEach(function (el) { var t = S.tracks.find(function (x) { return x.id === el.dataset.tt; }); if (t && el.value.trim() && t.title !== el.value.trim()) { t.title = el.value.trim(); ch = true; } });
+  if (ch) save();
+}
+function cancelDraft() {
+  /* leaving the person form without saving: remove recordings and photo made for an unsaved draft */
+  if (view.n !== 's-person' || view.saved) { if (view.n === 's-person') (view.dropVoices || []).forEach(function (id) { blobDel('voice:' + id); }); return; }
+  var d = view.d, o = view.orig, keep = o ? (o.voices || []).map(function (m) { return m.id; }) : [];
+  (d.voices || []).forEach(function (m) { if (keep.indexOf(m.id) < 0) blobDel('voice:' + m.id); });
+  if (!o && d.photo) blobDel('face:' + d.id);
+}
+
+/* ---------- recording ---------- */
+var R = null;
+function startRec() {
+  if (!navigator.mediaDevices || !window.MediaRecorder) { view.recErr = 'This browser cannot record. Open the app in Safari.'; return rerender(); }
+  navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+    var mr = new MediaRecorder(stream), chunks = [], t0 = Date.now();
+    R = { mr: mr, stream: stream, discard: false };
+    mr.ondataavailable = function (e) { if (e.data && e.data.size) chunks.push(e.data); };
+    mr.onstop = function () {
+      clearInterval(R.tick); stream.getTracks().forEach(function (t) { t.stop(); });
+      var discard = R.discard; R = null;
+      if (discard || view.n !== 's-person') return;
+      var id = uid(), secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
+      blobPut('voice:' + id, new Blob(chunks, { type: mr.mimeType || 'audio/mp4' })).then(function () {
+        readPerson(); view.d.voices.push({ id: id, label: '', secs: secs }); view.rec = false; rerender();
+      }).catch(function () { view.rec = false; view.recErr = 'Could not save the recording.'; rerender(); });
+    };
+    mr.start();
+    view.rec = true; view.recErr = ''; rerender();
+    R.tick = setInterval(function () {
+      var n = Math.round((Date.now() - t0) / 1000), el = document.getElementById('rect');
+      if (el) el.textContent = 'Recording now, ' + secText(n) + '. Say your message.';
+      if (n >= 30) stopRec(false);
+    }, 500);
+  }).catch(function () { view.recErr = 'The microphone is switched off for this app. Allow it when the phone asks, then try again.'; rerender(); });
+}
+function stopRec(discard) { if (R && R.mr.state !== 'inactive') { R.discard = discard; if (!discard) readPerson(); R.mr.stop(); } }
+
+/* ---------- files ---------- */
+function shrink(file, max) {
+  return new Promise(function (res, rej) {
+    var img = new Image(), u = URL.createObjectURL(file);
+    img.onload = function () {
+      var k = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
+      c.toBlob(function (b) { b ? res(b) : rej(new Error('no blob')); }, 'image/jpeg', 0.85);
+    };
+    img.onerror = function () { URL.revokeObjectURL(u); rej(new Error('bad image')); };
+    img.src = u;
+  });
+}
+app.addEventListener('change', function (ev) {
+  var el = ev.target, kind = el.dataset && el.dataset.file; if (!kind) return;
+  var files = Array.prototype.slice.call(el.files || []); if (!files.length) return;
+  if (kind === 'face') {
+    readPerson(); var d = view.d, k = 'face:' + d.id;
+    shrink(files[0], 800).then(function (b) { urls.delete(k); return blobPut(k, b); }).then(function () { return urlFor(k); }).then(function () { d.photo = true; rerender(); }).catch(function () { view.err = 'That photo could not be used.'; rerender(); });
+  } else if (kind === 'photos') {
+    saveInline(); view.busy = true; rerender();
+    files.reduce(function (pr, f) {
+      return pr.then(function () { var id = uid(); return shrink(f, 1400).then(function (b) { return blobPut('photo:' + id, b); }).then(function () { return urlFor('photo:' + id); }).then(function () { S.photos.push({ id: id, caption: '' }); }).catch(function () {}); });
+    }, Promise.resolve()).then(function () { view.busy = false; save(); rerender(); });
+  } else if (kind === 'tracks') {
+    saveInline(); view.busy = true; rerender();
+    files.reduce(function (pr, f) {
+      return pr.then(function () { var id = uid(); return blobPut('track:' + id, f).then(function () { S.tracks.push({ id: id, title: f.name.replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ') }); }).catch(function () {}); });
+    }, Promise.resolve()).then(function () { view.busy = false; save(); rerender(); });
+  }
+});
+
+/* ---------- events ---------- */
+app.addEventListener('click', function (ev) {
+  var el = ev.target.closest('[data-act]'); if (!el) return;
+  var fn = A[el.dataset.act]; if (!fn) return;
+  if (el.tagName === 'A') setTimeout(function () { fn(el); }, 600); else fn(el);
+});
+var holdT = null;
+function holdEnd() { clearTimeout(holdT); holdT = null; }
+app.addEventListener('pointerdown', function (ev) {
+  if (!ev.target.closest('[data-hold]')) return;
+  holdEnd(); holdT = setTimeout(function () { go(S.settings.pin ? 's-gate' : 's-home'); }, 3000);
+});
+['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { app.addEventListener(n, holdEnd); });
+app.addEventListener('contextmenu', function (ev) { if (app.className === 'person') ev.preventDefault(); });
+setInterval(function () { if (view.n === 'home') render(); }, 60000);
+document.addEventListener('visibilitychange', function () { if (!document.hidden && (view.n === 'calling' || view.n === 'help' || view.n === 'texted')) { /* stay until they tap */ } else if (!document.hidden && view.n === 'home') render(); });
+
+/* ---------- start ---------- */
+idb('kv', 'readonly', function (s) { return s.get('state'); }).catch(function () { storageOK = false; return null; }).then(function (st) {
+  S = st || fresh();
+  return loadPics();
+}).then(function () {
+  view = { n: S.settings.setupDone ? 'home' : 's-home' };
+  render();
+});
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(function () {});
+</script>
+</body>
+</html>
