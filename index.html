@@ -42,7 +42,8 @@ h1,p{margin:0}
 .photo{width:240px;height:240px;max-width:70vw;max-height:32dvh;border-radius:24px;border:3px solid #1B1B1B;background:#E6E2D6 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:96px;font-weight:700;flex-shrink:0}
 .list{display:flex;flex-direction:column;gap:12px;overflow-y:auto}
 .prow{justify-content:flex-start;text-align:left;min-height:92px;gap:16px}
-.prow .av{width:64px;height:64px;border-radius:50%;border:3px solid #1B1B1B;background:#E6E2D6 center/cover no-repeat;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:28px}
+.av{width:64px;height:64px;border-radius:50%;border:3px solid #1B1B1B;background:#E6E2D6 center/cover no-repeat;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:28px}
+.av.sm{width:48px;height:48px;border-width:2px;font-size:22px}
 .prow small{display:block;font-size:19px;font-weight:400;color:#3F3F3F}
 .show{width:100%;border-radius:20px;border:3px solid #1B1B1B;background:#E6E2D6 center/contain no-repeat}
 /* set-up */
@@ -119,7 +120,7 @@ function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function person(id) { return S.people.find(function (p) { return p.id === id; }); }
 function telOf(p) { return (p.phone || '').replace(/[^\d+]/g, ''); }
-function bg(k) { var u = urls.get(k); return u ? ' style="background-image:url(' + u + ')"' : ''; }
+function bg(k, extra) { var u = urls.get(k); return (u || extra) ? ' style="' + (extra || '') + (u ? ';background-image:url(' + u + ')' : '') + '"' : ''; }
 function pic(p) { return p.photo && urls.get('face:' + p.id) ? bg('face:' + p.id) + '>' : '>' + esc((p.name || '?').charAt(0).toUpperCase()); }
 function log(type, who, extra) { S.log.push({ t: Date.now(), type: type, who: who || '', x: extra || '' }); if (S.log.length > 500) S.log.splice(0, S.log.length - 500); save(); }
 function recent(type, id, ms) { var from = Date.now() - ms; return S.log.filter(function (e) { return e.type === type && e.who === id && e.t >= from; }); }
@@ -217,6 +218,7 @@ V.texted = function (v) {
 V.photos = function (v) {
   var i = (v.i || 0) % S.photos.length, ph = S.photos[i];
   return '<h1 class="day">Your photos</h1><div class="show grow"' + bg('photo:' + ph.id) + '></div><p class="sub" style="color:#1B1B1B;text-align:center">' + esc(ph.caption) + '</p>' +
+    (ph.voice ? '<button class="btn" style="font-size:23px;gap:10px" data-act="hear" data-key="pvoice:' + ph.id + '">' + I.ear + 'Hear about this photo</button>' : '') +
     (S.photos.length > 1 ? '<button class="btn go" style="min-height:80px" data-act="nextphoto">Next photo</button>' : '') + BACK;
 };
 V.music = function (v) {
@@ -258,7 +260,7 @@ V['s-home'] = function () {
 };
 V['s-people'] = function () {
   var rows = S.people.map(function (p) {
-    return '<button class="item" data-act="editperson" data-id="' + p.id + '"><span class="prow" style="display:contents"><span class="av" style="width:48px;height:48px;border:2px solid #1B1B1B;border-radius:50%;background:#E6E2D6 center/cover no-repeat;display:flex;align-items:center;justify-content:center;flex-shrink:0"' + pic(p) + '</span></span><span class="g">' + esc(p.name) +
+    return '<button class="item" data-act="editperson" data-id="' + p.id + '"><span class="av sm"' + pic(p) + '</span><span class="g">' + esc(p.name) +
       '<small>' + (p.home ? 'Home screen' : 'More people') + ', ' + (p.limit > 0 ? p.limit + ' an hour' : 'no limit') + (S.settings.helpId === p.id ? ', help contact' : '') + '</small></span>' + I.chev + '</button>';
   }).join('');
   return hdr('People', 'Only people on this list can be called. Up to 3 faces show on the home screen.') + rows + '<button class="sbtn go" data-act="newperson">Add a person</button>';
@@ -274,7 +276,7 @@ V['s-person'] = function (v) {
     '<label>Name on the button<input id="f-name" type="text" value="' + esc(d.name) + '" placeholder="For example: Sarah"></label>' +
     '<label>Who they are (optional)<input id="f-rel" type="text" value="' + esc(d.rel) + '" placeholder="For example: Your daughter"></label>' +
     '<label>Phone number<input id="f-phone" type="tel" value="' + esc(d.phone) + '" placeholder="04"></label>' +
-    '<div class="card"><p style="color:#1B1B1B;font-weight:700">Photo of their face</p><div style="display:flex;gap:12px;align-items:center"><div class="thumb" style="width:84px;flex-shrink:0"' + (d.photo ? bg('face:' + d.id) : '') + '></div>' +
+    '<div class="card"><p style="color:#1B1B1B;font-weight:700">Photo of their face</p><div style="display:flex;gap:12px;align-items:center"><div class="thumb"' + bg(d.photo ? 'face:' + d.id : '', 'width:84px;flex-shrink:0') + '></div>' +
     '<label class="sbtn" style="flex:1;flex-direction:row;cursor:pointer">' + (d.photo ? 'Change photo' : 'Choose photo') + '<input class="hide" type="file" accept="image/*" data-file="face"></label></div></div>' +
     '<label class="chk"><input id="f-home" type="checkbox"' + (d.home ? ' checked' : '') + '>Show their face on the home screen</label>' +
     '<label class="chk"><input id="f-help" type="checkbox"' + (d.help ? ' checked' : '') + '>Call this person when the help button is pressed</label>' +
@@ -289,9 +291,15 @@ V['s-person'] = function (v) {
 };
 V['s-photos'] = function (v) {
   var rows = S.photos.map(function (p) {
-    return '<div class="card" style="flex-direction:row;align-items:center;padding:10px"><div class="thumb" style="width:72px;flex-shrink:0"' + bg('photo:' + p.id) + '></div><input type="text" data-cap="' + p.id + '" value="' + esc(p.caption) + '" placeholder="Caption, for example: Your wedding day"><button class="sbtn" data-act="delphoto" data-id="' + p.id + '" aria-label="Remove photo">Remove</button></div>';
+    var recHere = v.recPhoto === p.id;
+    return '<div class="card" style="padding:10px"><div style="display:flex;gap:10px;align-items:center"><div class="thumb"' + bg('photo:' + p.id, 'width:72px;flex-shrink:0') + '></div><input type="text" data-cap="' + p.id + '" value="' + esc(p.caption) + '" placeholder="Caption, for example: Your wedding day"></div>' +
+      (recHere ? '<p class="note" id="rect">Recording now. Say what this photo is.</p><button class="sbtn red" data-act="stoprec">Stop and save</button>'
+        : '<p>' + (p.voice ? 'Voice note recorded, ' + secText(p.secs || 1) : 'No voice note yet') + '</p><div class="rowb">' +
+          (p.voice ? '<button class="sbtn" data-act="hear" data-key="pvoice:' + p.id + '">Play note</button><button class="sbtn" data-act="delpvoice" data-id="' + p.id + '">Delete note</button>'
+            : '<button class="sbtn go" data-act="recphoto" data-id="' + p.id + '">Record a note</button>') +
+          '<button class="sbtn" data-act="delphoto" data-id="' + p.id + '">Remove photo</button></div>') + '</div>';
   }).join('');
-  return hdr('Photos', 'Only these photos show on the phone, one at a time, with your caption. Write who or what is in each one.') + rows +
+  return hdr('Photos', 'Only these photos show on the phone, one at a time, with your caption. You can also record a short voice note about each photo, for example: this was Christmas in Sydney.') + (v.recErr ? '<p class="note">' + esc(v.recErr) + '</p>' : '') + rows +
     '<label class="sbtn go" style="flex-direction:row;cursor:pointer">Add photos<input class="hide" type="file" accept="image/*" multiple data-file="photos"></label>' + (v.busy ? '<p class="note">Adding photos...</p>' : '');
 };
 V['s-music'] = function (v) {
@@ -405,10 +413,12 @@ var A = {
     S.people = S.people.filter(function (p) { return p.id !== d.id; }); if (S.settings.helpId === d.id) S.settings.helpId = '';
     view.saved = true; save(); go('s-people');
   },
-  rec: function () { readPerson(); startRec(); },
+  rec: function () { readPerson(); startRec(null); },
+  recphoto: function (el) { saveInline(); stopAudio(); startRec(el.dataset.id); },
+  delpvoice: function (el) { saveInline(); stopAudio(); var p = S.photos.find(function (x) { return x.id === el.dataset.id; }); if (p) { p.voice = false; p.secs = 0; blobDel('pvoice:' + p.id); save(); } rerender(); },
   stoprec: function () { stopRec(false); },
   delvoice: function (el) { readPerson(); var d = view.d; d.voices = d.voices.filter(function (m) { return m.id !== el.dataset.id; }); view.dropVoices = (view.dropVoices || []).concat(el.dataset.id); rerender(); },
-  delphoto: function (el) { saveInline(); S.photos = S.photos.filter(function (p) { return p.id !== el.dataset.id; }); blobDel('photo:' + el.dataset.id); save(); rerender(); },
+  delphoto: function (el) { saveInline(); S.photos = S.photos.filter(function (p) { return p.id !== el.dataset.id; }); blobDel('photo:' + el.dataset.id); blobDel('pvoice:' + el.dataset.id); save(); rerender(); },
   deltrack: function (el) { saveInline(); stopAudio(); S.tracks = S.tracks.filter(function (t) { return t.id !== el.dataset.id; }); blobDel('track:' + el.dataset.id); save(); rerender(); },
   savesettings: function () {
     var s = S.settings, g = function (id) { return document.getElementById(id); };
@@ -437,7 +447,7 @@ function cancelDraft() {
 
 /* ---------- recording ---------- */
 var R = null;
-function startRec() {
+function startRec(photoId) {
   if (!navigator.mediaDevices || !window.MediaRecorder) { view.recErr = 'This browser cannot record. Open the app in Safari.'; return rerender(); }
   navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
     var mr = new MediaRecorder(stream), chunks = [], t0 = Date.now();
@@ -446,22 +456,32 @@ function startRec() {
     mr.onstop = function () {
       clearInterval(R.tick); stream.getTracks().forEach(function (t) { t.stop(); });
       var discard = R.discard; R = null;
+      var secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
+      if (photoId) {
+        if (discard || view.n !== 's-photos') return;
+        blobPut('pvoice:' + photoId, new Blob(chunks, { type: mr.mimeType || 'audio/mp4' })).then(function () {
+          urls.delete('pvoice:' + photoId); var p = S.photos.find(function (x) { return x.id === photoId; });
+          if (p) { p.voice = true; p.secs = secs; save(); } saveInline(); view.recPhoto = ''; rerender();
+        }).catch(function () { view.recPhoto = ''; view.recErr = 'Could not save the recording.'; rerender(); });
+        return;
+      }
       if (discard || view.n !== 's-person') return;
-      var id = uid(), secs = Math.max(1, Math.round((Date.now() - t0) / 1000));
+      var id = uid();
       blobPut('voice:' + id, new Blob(chunks, { type: mr.mimeType || 'audio/mp4' })).then(function () {
         readPerson(); view.d.voices.push({ id: id, label: '', secs: secs }); view.rec = false; rerender();
       }).catch(function () { view.rec = false; view.recErr = 'Could not save the recording.'; rerender(); });
     };
     mr.start();
-    view.rec = true; view.recErr = ''; rerender();
+    if (photoId) view.recPhoto = photoId; else view.rec = true;
+    view.recErr = ''; rerender();
     R.tick = setInterval(function () {
       var n = Math.round((Date.now() - t0) / 1000), el = document.getElementById('rect');
-      if (el) el.textContent = 'Recording now, ' + secText(n) + '. Say your message.';
+      if (el) el.textContent = 'Recording now, ' + secText(n) + (photoId ? '. Say what this photo is.' : '. Say your message.');
       if (n >= 30) stopRec(false);
     }, 500);
   }).catch(function () { view.recErr = 'The microphone is switched off for this app. Allow it when the phone asks, then try again.'; rerender(); });
 }
-function stopRec(discard) { if (R && R.mr.state !== 'inactive') { R.discard = discard; if (!discard) readPerson(); R.mr.stop(); } }
+function stopRec(discard) { if (R && R.mr.state !== 'inactive') { R.discard = discard; if (!discard) { readPerson(); saveInline(); } R.mr.stop(); } }
 
 /* ---------- files ---------- */
 function shrink(file, max) {
