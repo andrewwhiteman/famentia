@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Easy Phone</title>
+<title>Famentia</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Easy Phone">
+<meta name="apple-mobile-web-app-title" content="Fam">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#FFFDF7">
 <link rel="manifest" href="manifest.json">
@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
 <style>
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:#FFFDF7;color:#1B1B1B;font-family:'Atkinson Hyperlegible',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+html,body{margin:0;height:100%;background:var(--bg,#FFFDF7);color:#1B1B1B;font-family:'Atkinson Hyperlegible',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
 body{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button,a.btn,input,select{font-family:inherit}
 button,a.btn{cursor:pointer;margin:0;text-decoration:none;-webkit-user-select:none;user-select:none}
@@ -26,6 +26,7 @@ h1,p{margin:0}
 .center{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
 .day{font-size:34px;line-height:1.15;font-weight:700}
 .date{font-size:21px;color:#3F3F3F}
+.pname{font-size:18px;font-weight:700;color:#166534;margin-bottom:2px}
 .lead{font-size:24px;font-weight:700}
 .big{font-size:40px;line-height:1.15;font-weight:700}
 .sub{font-size:24px;line-height:1.3;color:#3F3F3F}
@@ -117,6 +118,16 @@ function loadPics() {
 }
 
 /* ---------- helpers ---------- */
+var NAMES = ['Fam', 'Hello', 'Thingamabob', 'Doodah', 'The Blower', 'Dog and Bone'];
+var LOOKS = { cream: ['Cream', '#FFFDF7'], white: ['White', '#FFFFFF'], sunny: ['Sunny yellow', '#FFF6DE'] };
+function phoneName() { return (S && S.settings.phoneName) || 'Fam'; }
+function applyBrand() {
+  var n = phoneName(), look = LOOKS[(S && S.settings.look) || 'cream'] || LOOKS.cream;
+  document.title = n;
+  var m = document.querySelector('meta[name="apple-mobile-web-app-title"]'); if (m) m.setAttribute('content', n);
+  var t = document.querySelector('meta[name="theme-color"]'); if (t) t.setAttribute('content', look[1]);
+  document.documentElement.style.setProperty('--bg', look[1]);
+}
 function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
 function person(id) { return S.people.find(function (p) { return p.id === id; }); }
@@ -167,7 +178,7 @@ V.home = function () {
   if (S.photos.length) opts.push('<button class="btn tile" data-act="photos">' + I.img + 'Photos</button>');
   if (S.tracks.length) opts.push('<button class="btn tile" data-act="music">' + I.music + 'Music</button>');
   var helper = person(S.settings.helpId);
-  return '<div data-hold="1"><h1 class="day">' + esc(dayText(now)) + '</h1><p class="date">' + esc(dateText(now)) + '</p></div>' +
+  return '<div data-hold="1"><p class="pname">' + esc(phoneName()) + '</p><h1 class="day">' + esc(dayText(now)) + '</h1><p class="date">' + esc(dateText(now)) + '</p></div>' +
     (S.people.length ? '<p class="lead">Tap a face to call</p><div class="faces grow">' + tiles + '</div>'
       : '<div class="grow center"><p class="sub">This phone is not set up yet. Press and hold the day at the top for 3 seconds.</p></div>') +
     (opts.length ? '<div class="row3" style="grid-template-columns:repeat(' + opts.length + ',1fr)">' + opts.join('') + '</div>' : '') +
@@ -255,12 +266,12 @@ V['s-home'] = function () {
   }).join('');
   var news = lines ? '<p style="color:#1B1B1B;font-weight:700;display:flex;align-items:center;gap:8px"><span class="dot"></span>New</p>' + lines + '<div class="rowb"><button class="sbtn go" data-act="clearnews">Clear</button><button class="sbtn" data-act="s-activity">See activity</button></div>'
     : '<p style="color:#1B1B1B;font-size:19px">Nothing new.</p><button class="sbtn" data-act="s-activity">See activity</button>';
-  return '<p class="tag">Family set-up</p><h1>' + nm + '</h1>' + (storageOK ? '' : '<p class="note">This browser is not saving changes. Turn off Private Browsing and open the app again.</p>') +
+  return '<p class="tag">Famentia family set-up</p><h1>' + nm + '</h1>' + (storageOK ? '' : '<p class="note">This browser is not saving changes. Turn off Private Browsing and open the app again.</p>') +
     '<div class="card">' + news + '</div>' +
     it('s-people', 'People', S.people.length + ' added, ' + voices + (voices === 1 ? ' voice message' : ' voice messages')) +
     it('s-photos', 'Photos', S.photos.length + ' chosen') +
     it('s-music', 'Music', S.tracks.length + (S.tracks.length === 1 ? ' song' : ' songs')) +
-    it('s-settings', 'Settings', 'Name, quiet time, messages, PIN') +
+    it('s-settings', 'Settings', 'Called &ldquo;' + esc(phoneName()) + '&rdquo;, look, quiet time, PIN') +
     '<button class="sbtn go" data-act="done">Finish and show the phone</button>' +
     '<p>To come back here, press and hold the day at the top of the home screen for 3 seconds.</p>' +
     '<p>Everything is kept on this phone only. Nothing is sent anywhere.</p>';
@@ -321,6 +332,11 @@ V['s-settings'] = function (v) {
   function hours(id, val) { var o = ''; for (var h = 0; h < 24; h++) o += '<option value="' + h + '"' + (+val === h ? ' selected' : '') + '>' + (h === 0 ? '12 midnight' : h < 12 ? h + ' am' : h === 12 ? '12 noon' : (h - 12) + ' pm') + '</option>'; return '<select id="' + id + '">' + o + '</select>'; }
   return hdr('Settings', '') +
     '<label>Whose phone is this?<input id="g-person" type="text" value="' + esc(s.person) + '" placeholder="For example: Dad"></label>' +
+    '<div class="card"><p style="color:#1B1B1B;font-weight:700">What they call their phone</p><p>This shows at the top of their home screen. Pick the words they would use, or type your own.</p>' +
+    '<label>Choose a name<select id="g-name">' + NAMES.map(function (n) { return '<option' + (phoneName() === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '<option value=""' + (NAMES.indexOf(phoneName()) < 0 ? ' selected' : '') + '>My own words</option></select></label>' +
+    '<label>Or type your own<input id="g-own" type="text" maxlength="24" value="' + (NAMES.indexOf(phoneName()) < 0 ? esc(phoneName()) : '') + '" placeholder="For example: Dad&rsquo;s talker"></label>' +
+    '<label>Background colour<select id="g-look">' + Object.keys(LOOKS).map(function (k) { return '<option value="' + k + '"' + ((s.look || 'cream') === k ? ' selected' : '') + '>' + LOOKS[k][0] + '</option>'; }).join('') + '</select></label>' +
+    '<p>For the icon on the home screen to use this name, save here first, then use Add to Home Screen in Safari.</p></div>' +
     '<label class="chk"><input id="g-msg" type="checkbox"' + (s.messages ? ' checked' : '') + '>Show the Messages button</label>' +
     '<label class="chk"><input id="g-quiet" type="checkbox"' + (s.quiet ? ' checked' : '') + '>Quiet time: hold calls overnight</label>' +
     '<div class="rowb"><label>From' + hours('g-from', s.quietFrom) + '</label><label>Until' + hours('g-to', s.quietTo) + '</label></div>' +
@@ -432,11 +448,12 @@ var A = {
     var s = S.settings, g = function (id) { return document.getElementById(id); };
     s.person = g('g-person').value.trim(); s.messages = g('g-msg').checked; s.quiet = g('g-quiet').checked;
     s.quietFrom = +g('g-from').value; s.quietTo = +g('g-to').value; s.pin = g('g-pin').value.trim();
-    save(); go('s-home');
+    s.phoneName = g('g-name').value || g('g-own').value.trim() || 'Fam'; s.look = g('g-look').value;
+    applyBrand(); save(); go('s-home');
   },
   wipe: function () {
     if (!view.sure) { view.sure = true; return rerender(); }
-    idb('blobs', 'readwrite', function (s) { return s.clear(); }).catch(function () {}).then(function () { urls.clear(); S = fresh(); return save(); }).then(function () { go('s-home'); });
+    idb('blobs', 'readwrite', function (s) { return s.clear(); }).catch(function () {}).then(function () { urls.clear(); S = fresh(); applyBrand(); return save(); }).then(function () { go('s-home'); });
   }
 };
 function saveInline() {
@@ -525,6 +542,7 @@ app.addEventListener('change', function (ev) {
 });
 
 /* ---------- events ---------- */
+app.addEventListener('input', function (ev) { if (ev.target.id === 'g-own' && ev.target.value) { var n = document.getElementById('g-name'); if (n) n.value = ''; } });
 app.addEventListener('click', function (ev) {
   var el = ev.target.closest('[data-act]'); if (!el) return;
   var fn = A[el.dataset.act]; if (!fn) return;
@@ -546,6 +564,7 @@ idb('kv', 'readonly', function (s) { return s.get('state'); }).catch(function ()
   S = st || fresh();
   return loadPics();
 }).then(function () {
+  applyBrand();
   view = { n: S.settings.setupDone ? 'home' : 's-home' };
   render();
 });
